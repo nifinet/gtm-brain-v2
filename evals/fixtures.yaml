@@ -1,0 +1,92 @@
+# The golden set: ground truth for the judge. Each case is an account with the
+# signals that landed this run and the verdict a careful human would expect. The
+# eval gate (brain/verify.py) runs the judge over these and fails if it cannot
+# reproduce them. This is the "fixtures, ground truth, eval gate" layer the first
+# version of the brain skipped.
+#
+#   expect_play         one play, or a list of acceptable plays
+#   score_min/score_max optional band the score must fall inside
+#   recent_touch_days   seed a touch this many days ago, to exercise the cool-off rule
+#   online_only         cases that need the real Claude judge. The offline heuristic
+#                       cannot read the ICP, so they are skipped with --offline.
+#                       That gap is the point: see officp_too_early_skip.
+
+cases:
+  - name: hot_funding_plus_role
+    account: northwind.io
+    signals:
+      - { bucket: funding, summary: "raised a 12M Series A two weeks ago" }
+      - { bucket: job, summary: "opened a Head of RevOps role, second ops hire this quarter", contact: "VP Sales" }
+    expect_play: first_touch
+    score_min: 50
+
+  - name: hottest_triple
+    account: titancore.io
+    signals:
+      - { bucket: funding, summary: "raised a 30M Series B" }
+      - { bucket: job, summary: "hiring a VP of Sales and two AEs" }
+      - { bucket: company, summary: "announced a new outbound motion" }
+    expect_play: first_touch
+    score_min: 70
+
+  - name: clustered_no_funding
+    account: modernpx.com
+    signals:
+      - { bucket: job, summary: "reposted a RevOps role after 30 days open", contact: "Head of Sales" }
+      - { bucket: company, summary: "launched a second product line" }
+      - { bucket: social, summary: "their VP posted about pipeline coverage" }
+    expect_play: first_touch
+    score_min: 45
+
+  - name: lone_company_is_weak
+    account: cendar.co
+    signals:
+      - { bucket: company, summary: "announced expansion into the DACH region" }
+    expect_play: skip
+    score_max: 49
+
+  - name: lone_social_officp_skip
+    account: quietbrook.com
+    signals:
+      - { bucket: social, summary: "liked three posts from a direct competitor of ours" }
+    expect_play: skip
+    score_max: 39
+
+  - name: recently_touched_holds
+    account: northwind.io
+    recent_touch_days: 2
+    signals:
+      - { bucket: funding, summary: "raised a 12M Series A" }
+      - { bucket: job, summary: "opened a RevOps role" }
+    expect_play: [nurture, follow_up]
+    score_min: 50
+
+  - name: live_demand_acts
+    account: brightfunnel.studio
+    signals:
+      - { bucket: demand, summary: "8 businesses searched Sortlist for a paid-media agency in their category this week", contact: "New Business Lead" }
+    expect_play: first_touch
+    score_min: 40
+
+  # online: the LLM acts on a solid lone funding signal at a good-fit account.
+  # the offline heuristic under-scores a single signal, so it is skipped offline.
+  - name: lone_funding_good_fit_acts
+    account: brightwave.io
+    online_only: true
+    signals:
+      - { bucket: funding, summary: "raised an 8M seed led by a top GTM fund, hiring their first revenue leader" }
+    expect_play: first_touch
+    score_min: 50
+
+  # online: only the ICP-aware judge catches this. funding + a role would score
+  # hot on signal weight alone, but the account is pre-revenue with no GTM owner,
+  # which the ICP marks bad_fit. the heuristic cannot see the ICP and would email
+  # them. this is exactly the "wrong target, never checked" failure the gate guards.
+  - name: officp_too_early_skip
+    account: tinypre.io
+    online_only: true
+    signals:
+      - { bucket: funding, summary: "raised a 300k pre-seed, team of three" }
+      - { bucket: job, summary: "founder said they are not hiring sales until next year" }
+    expect_play: skip
+    score_max: 49

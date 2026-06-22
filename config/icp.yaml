@@ -1,0 +1,32 @@
+# Who matters. The brain cannot judge an account without this.
+# This is the ICP we run at Sortlist: the agencies our marketplace demand is for.
+# The judge reads these fields and uses them to score fit. Be specific. Vague ICP
+# in, vague scoring out.
+
+description: >
+  Marketing, creative, web/dev, performance, and media-buying agencies, roughly
+  5-200 people, that sell services to other businesses and have room to take on
+  new clients. Sortlist sees the buyer side of this market: businesses searching
+  for exactly these agencies. A good-fit account is one of those agencies, reached
+  on the back of real buyer demand in their category and region.
+
+good_fit:
+  - a marketing, creative, web/dev, performance, or media-buying agency
+  - 5-200 people, sells services to businesses (B2B)
+  - has a founder, partner, or named new-business / growth owner
+  - shows room to grow: hiring delivery roles, expanding, opening a region
+  - sits in a category or region where Sortlist buyer demand is live right now
+
+bad_fit:
+  - solo freelancer or a shop with no capacity for new clients
+  - a product / SaaS company with no services arm
+  - a direct competitor (another agency marketplace or lead reseller)
+  - an agency already at capacity and not hiring or expanding
+
+# Free-text the judge can weigh. The thing you would tell a new rep on day one.
+notes: >
+  The strongest combo is a live Sortlist buyer search in their category or region
+  (a "demand" signal) plus a hiring or expansion signal: a business is shopping for
+  what they sell, and they have the room to deliver. Demand is the wedge no
+  competitor has, because it is buyer-side, not a scraped proxy. A lone social like
+  is weak on its own. Never treat agency size alone as fit.

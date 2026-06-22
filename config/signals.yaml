@@ -1,0 +1,31 @@
+# Which buckets you watch and what each is worth as a starting weight. The learn
+# loop (brain/loop.py) moves these from real outcomes, so treat them as a starting
+# guess, not a permanent setting.
+
+weights:
+  demand:  0.40   # a live Sortlist buyer search: someone shopping the category now
+  funding: 0.35   # raises and M&A: new budget, new mandate
+  job:     0.25   # roles and leadership changes: a pain just got an owner
+  company: 0.20   # launches, expansion, tech changes: the situation moved
+  social:  0.15   # engagement and topic posts: weakest alone, strong as a tiebreaker
+
+# Optional per-bucket detail the judge can use for context.
+buckets:
+  demand:
+    source: Sortlist
+    examples:
+      - "businesses searched Sortlist for an agency in their category and region"
+      - "buyers requested quotes in their service line this week"
+      - "demand in their category is up versus last quarter"
+  funding:
+    examples: ["new round", "acquisition", "publicly announced budget"]
+  job:
+    examples: ["new delivery or growth role opened", "role reposted", "leadership change"]
+  company:
+    examples: ["new service line", "geographic expansion", "rebrand or site relaunch"]
+  social:
+    examples: ["engaged with a competitor", "posted about pipeline or new business"]
+
+# Two signals on one account in the same run is itself a signal. The orchestrator
+# clusters them before judging.
+cluster_window_days: 14

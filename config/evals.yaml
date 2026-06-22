@@ -1,0 +1,33 @@
+# How the brain checks its own work (organ 6, brain/verify.py).
+# These thresholds are asserted on purpose, but unlike the ICP and the judge
+# prompt they are now GATING and measurable: the eval gate reads them, the
+# numbers move against real outcomes, and a miscalibrated judge fails the gate
+# instead of shipping silently.
+
+# Score bands the judge's 0-100 output is bucketed into for calibration.
+score_bands:
+  - [80, 100, "hot"]
+  - [50, 79,  "warm"]
+  - [20, 49,  "cool"]
+  - [0,  19,  "cold"]
+
+# The line between "act" and "hold". Used by calibration (top half vs bottom
+# half) and by drift (a win below this line is a win the judge under-scored).
+warm_floor: 50
+
+# 1. JUDGE EVAL against the golden set (evals/fixtures.yaml).
+# Share of labelled cases whose play (and score band, when given) must match
+# for the gate to pass.
+min_fixture_accuracy: 0.8
+
+# 2. CALIBRATION. Needs this many touches-with-outcomes before it will grade the
+# judge, and the hot/warm half must out-convert the cool/cold half by at least
+# this lift. Below the lift, the score is noise and the gate fails.
+min_calibration_sample: 12
+min_calibration_lift: 0.10
+
+# 3. ICP DRIFT. Once you have this many wins, no more than this share of them may
+# come from accounts the judge scored below warm_floor. Above it, the ICP net has
+# a hole: the market is buying where your config says it should not.
+min_drift_sample: 8
+max_cold_win_share: 0.30

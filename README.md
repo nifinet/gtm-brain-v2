@@ -280,6 +280,27 @@ Nothing else changes. The brain does not care where signals come from or how a m
 
 A brain that cannot test its own judgment is a confident guesser. `eval.py` runs the judge over a labelled golden set (`evals/fixtures.yaml`) and fails if it cannot reproduce it. Once you log real outcomes, it also checks **calibration** (does a high score actually win more?) and **ICP drift** (is real revenue coming from accounts the judge scored cold?). A judge that fails the thresholds in `config/evals.yaml` does not get to send.
 
+**Run the test suite** (no extra dependency, pure stdlib):
+
+```bash
+python -m tests.test_brain      # 7 tests: bucket contract, memory join, learn loop, the verify gate
+```
+
+**Close the loop so it actually learns.** Calibration and ICP drift stay "insufficient data" until you feed outcomes back. When a reply, meeting, or bounce comes in (by hand or from a delivery webhook), record it:
+
+```python
+from brain.memory import Memory
+from brain import loop
+
+memory = Memory("gtm_brain.db")
+loop.record_result(memory, account="apexnorth.agency", touch_id=42, result="replied")
+# results: replied | meeting | bounced | no_reply  ->  bucket weights and the
+# winning prompt variant re-weight on the next run, and the eval gate sharpens
+# against real wins instead of just the golden set.
+```
+
+Without this step the brain still senses, judges, and drafts every run — it just won't get smarter. One webhook into `record_result` is what turns it from a script into a brain.
+
 ---
 
 ## Troubleshooting
